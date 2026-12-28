@@ -2,111 +2,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dhoni vs Kohli - Fan Battle</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;background:#080d19;color:white;
-font-family:Arial,sans-serif;text-align:center;
-}
-header{background:#14213b;padding:25px 10px}
-h1{font-size:30px}
-header p{color:#ccd5e5}
-.container{max-width:750px;margin:35px auto;padding:15px}
-.players{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.player{
-background:#17243d;padding:25px 10px;
-border-radius:18px;border:1px solid #354866;
-}
-.player h2{font-size:23px}
-button{
-background:#f0c343;color:#111;border:0;
-padding:14px 20px;border-radius:10px;
-font-size:16px;font-weight:bold;cursor:pointer;
-}
-button:disabled{opacity:.5}
-.results{
-margin-top:25px;background:#17243d;
-padding:22px;border-radius:18px;
-}
-.bar{height:14px;background:#35415a;border-radius:20px;overflow:hidden}
-.fill{height:100%;background:#f0c343;width:0%}
-#message{color:#f0c343;margin:20px}
-@media(max-width:450px){
-h1{font-size:23px}
-.player{padding:15px 5px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhoni vs Kohli | Fan Vote</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 25px 16px; min-height: 100vh;
+      background: #101010; color: white;
+      font-family: Arial, sans-serif; text-align: center;
+    }
+    .container { max-width: 650px; margin: 35px auto; }
+    h1 { font-size: 34px; }
+    .subtitle { color: #bbb; }
+    .panel {
+      background: #202020; padding: 22px; border-radius: 14px;
+      margin: 20px 0;
+    }
+    input {
+      width: 100%; padding: 13px; margin: 8px 0;
+      border: 1px solid #555; border-radius: 7px;
+      background: #111; color: white; font-size: 16px;
+    }
+    button {
+      padding: 13px 18px; margin: 7px; border: 0;
+      border-radius: 8px; font-size: 16px; font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .login { background: #eee; color: #111; }
+    .dhoni { background: #f5d400; color: #111; }
+    .kohli { background: #e53935; color: white; }
+    .result { margin: 18px 0; text-align: left; }
+    .bar { height: 18px; background: #444; border-radius: 20px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; transition: width .3s; }
+    #dhoniBar { background: #f5d400; }
+    #kohliBar { background: #e53935; }
+    #message { color: #ffd54f; min-height: 24px; }
+    .small { color: #aaa; font-size: 13px; }
+  </style>
 </head>
 <body>
-<header>
-<h1>🏏 DHONI VS KOHLI</h1>
-<p>THE BIGGEST CRICKET FAN BATTLE</p>
-</header>
+  <div class="container">
+    <h1>🏏 DHONI vs KOHLI</h1>
+    <p class="subtitle">The Ultimate Cricket Fan Battle</p>
 
-<div class="container">
-<h2>WHO IS THE GREATEST?</h2>
-<p>Cast your vote for your favourite!</p>
+    <div class="panel">
+      <h2>Login / Create Account</h2>
+      <input id="email" type="email" placeholder="Your email address">
+      <input id="password" type="password" placeholder="Password (at least 6 characters)">
+      <button class="login" id="signupBtn">Create Account</button>
+      <button class="login" id="loginBtn">Login</button>
+      <button class="login" id="logoutBtn" hidden>Logout</button>
+      <p id="accountStatus" class="small">You must log in to vote.</p>
+    </div>
 
-<div class="players">
-<div class="player">
-<h2>💛 MS DHONI</h2>
-<p>CAPTAIN COOL</p>
-<button onclick="vote('dhoni')">VOTE DHONI</button>
-</div>
+    <div class="panel">
+      <h2>Who is your favourite?</h2>
+      <button class="dhoni" id="dhoniBtn" disabled>💛 MS DHONI</button>
+      <button class="kohli" id="kohliBtn" disabled>❤️ VIRAT KOHLI</button>
+      <p id="message">Login to cast your vote.</p>
+    </div>
 
-<div class="player">
-<h2>❤️ VIRAT KOHLI</h2>
-<p>THE KING</p>
-<button onclick="vote('kohli')">VOTE KOHLI</button>
-</div>
-</div>
-
-<div id="message"></div>
-
-<div class="results">
-<h2>📊 LIVE RESULTS</h2>
-<h3>DHONI: <span id="d">0</span>%</h3>
-<div class="bar"><div class="fill" id="db"></div></div>
-
-<h3>KOHLI: <span id="k">0</span>%</h3>
-<div class="bar"><div class="fill" id="kb"></div></div>
-
-<h3>TOTAL VOTES: <span id="total">0</span></h3>
-<p>Demo voting only. Results are stored in this browser.</p>
-</div>
-</div>
+    <div class="panel">
+      <h2>📊 Live Voting Results</h2>
+      <div class="result">
+        <b>💛 Dhoni: <span id="dhoniCount">0</span></b>
+        <p id="dhoniPercent">0%</p>
+        <div class="bar"><div class="fill" id="dhoniBar"></div></div>
+      </div>
+      <div class="result">
+        <b>❤️ Kohli: <span id="kohliCount">0</span></b>
+        <p id="kohliPercent">0%</p>
+        <div class="bar"><div class="fill" id="kohliBar"></div></div>
+      </div>
+      <h3>Total votes: <span id="total">0</span></h3>
+    </div>
+    <p class="small">One vote per account. Results refresh automatically.</p>
+  </div>
 
 <script>
-let dhoni=0,kohli=0;
+  // PASTE YOUR SUPABASE DETAILS HERE
+  const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+  const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-function vote(name){
-if(localStorage.getItem("myVote")){
-document.getElementById("message").innerText=
-"You have already voted!";
-return;
-}
-if(name==="dhoni") dhoni++;
-else kohli++;
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-localStorage.setItem("myVote",name);
-document.getElementById("message").innerText=
-"Thank you for voting!";
-update();
-}
+  const $ = id => document.getElementById(id);
+  let currentUser = null;
+  let hasVoted = false;
 
-function update(){
-let total=dhoni+kohli;
-let d=total?Math.round(dhoni/total*100):0;
-let k=total?100-d:0;
-document.getElementById("d").innerText=d;
-document.getElementById("k").innerText=k;
-document.getElementById("total").innerText=total;
-document.getElementById("db").style.width=d+"%";
-document.getElementById("kb").style.width=k+"%";
-}
+  async function refreshResults() {
+    const { data, error } = await db.rpc("get_vote_totals");
+    if (error) {
+      $("message").textContent = "Could not load results. Please refresh.";
+      return;
+    }
+
+    let dhoni = 0, kohli = 0;
+    (data || []).forEach(row => {
+      if (row.candidate === "Dhoni") dhoni = Number(row.vote_count);
+      if (row.candidate === "Kohli") kohli = Number(row.vote_count);
+    });
+
+    const total = dhoni + kohli;
+    const dp = total ? Math.round(dhoni / total * 100) : 0;
+    const kp = total ? 100 - dp : 0;
+
+    $("dhoniCount").textContent = dhoni;
+    $("kohliCount").textContent = kohli;
+    $("total").textContent = total;
+    $("dhoniPercent").textContent = dp + "%";
+    $("kohliPercent").textContent = kp + "%";
+    $("dhoniBar").style.width = dp + "%";
+    $("kohliBar").style.width = kp + "%";
+  }
+
+  async function updateAccount(session) {
+    currentUser = session?.user || null;
+    hasVoted = false;
+
+    $("accountStatus").textContent = currentUser
+      ? "Logged in: " + currentUser.email
+      : "You must log in to vote.";
+
+    $("logoutBtn").hidden = !currentUser;
+    $("signupBtn").hidden = !!currentUser;
+    $("loginBtn").hidden = !!currentUser;
+
+    $("dhoniBtn").disabled = !currentUser;
+    $("kohliBtn").disabled = !currentUser;
+
+    $("message").textContent = currentUser
+      ? "Choose your favourite player!"
+      : "Login to cast your vote.";
+  }
+
+  $("signupBtn").onclick = async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || password.length < 6) {
+      $("message").textContent = "Enter a valid email and password of at least 6 characters.";
+      return;
+    }
+    const { error } = await db.auth.signUp({ email, password });
+    $("message").textContent = error
+      ? error.message
+      : "Account created! Check your email to confirm, then log in.";
+  };
+
+  $("loginBtn").onclick = async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    $("message").textContent = error ? error.message : "Login successful!";
+  };
+
+  $("logoutBtn").onclick = async () => {
+    await db.auth.signOut();
+    $("message").textContent = "Logged out.";
+  };
+
+  async function castVote(candidate) {
+    if (!currentUser || hasVoted) return;
+
+    $("dhoniBtn").disabled = true;
+    $("kohliBtn").disabled = true;
+    $("message").textContent = "Submitting your vote...";
+
+    const { error } = await db.from("votes").insert({
+      user_id: currentUser.id,
+      candidate: candidate
+    });
+
+    if (error) {
+      $("message").textContent = error.code === "23505"
+        ? "You have already voted with this account!"
+        : "Vote failed: " + error.message;
+    } else {
+      hasVoted = true;
+      $("message").textContent = "Your vote for " + candidate + " is counted. Thank you!";
+    }
+
+    $("dhoniBtn").disabled = true;
+    $("kohliBtn").disabled = true;
+    await refreshResults();
+  }
+
+  $("dhoniBtn").onclick = () => castVote("Dhoni");
+  $("kohliBtn").onclick = () => castVote("Kohli");
+
+  db.auth.onAuthStateChange((_event, session) => {
+    updateAccount(session);
+  });
+
+  async function start() {
+    const { data } = await db.auth.getSession();
+    await updateAccount(data.session);
+    await refreshResults();
+    setInterval(refreshResults, 10000);
+  }
+
+  start();
 </script>
 </body>
 </html>
+
+const SUPABASE_KEY = "sb_publishable_PAaoJ8BdlTljp0IlJ-V68g_3eAb1kzU";
+const SUPABASE_URL = "https://sjvlmeawpchcunoyrabz.supabase.co/rest/v1/";
+
+
