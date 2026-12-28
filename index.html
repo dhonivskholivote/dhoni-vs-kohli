@@ -3,272 +3,437 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dhoni vs Kohli Voting</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#111;color:white;font-family:Arial,sans-serif}
-.container{max-width:600px;margin:30px auto;background:#202020;padding:25px;border-radius:16px;text-align:center}
+body{
+  margin:0;padding:20px;background:#111;color:white;
+  font-family:Arial,sans-serif
+}
+.container{
+  max-width:600px;margin:30px auto;padding:25px;
+  background:#202020;border-radius:16px;text-align:center
+}
 h1{font-size:32px}
-input{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:1px solid #555;background:#111;color:white}
-button{padding:13px 18px;margin:6px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+input{
+  display:block;width:100%;padding:14px;margin:10px 0;
+  background:#111;color:white;border:1px solid #555;
+  border-radius:8px;font-size:15px
+}
+button{
+  padding:13px 18px;margin:6px;border:0;
+  border-radius:8px;font-weight:bold;cursor:pointer
+}
 button:disabled{opacity:.5;cursor:not-allowed}
 .auth{background:white;color:black}
 .logout{background:#555;color:white}
 .players{display:flex;gap:12px;margin:25px 0}
-.player{flex:1;background:#303030;padding:15px;border-radius:12px}
+.player{
+  flex:1;background:#303030;padding:15px;border-radius:12px
+}
 .dhoni{background:#e6b800;color:black;width:100%}
 .kohli{background:#e02b36;color:white;width:100%}
+.result{text-align:left;margin-top:25px}
+.row{display:flex;justify-content:space-between;margin:14px 0 7px}
 .bar{height:14px;background:#444;border-radius:20px;overflow:hidden}
-.fill{height:100%;width:0%;transition:width .3s}
+.fill{height:100%;width:0%;transition:width .4s}
 .dfill{background:#e6b800}
 .kfill{background:#e02b36}
-.result{text-align:left;margin-top:20px}
-.row{display:flex;justify-content:space-between;margin:12px 0 6px}
 #message{color:#ffd45c;min-height:25px;overflow-wrap:anywhere}
 #account{color:#9ee6a7;overflow-wrap:anywhere}
 .small{color:#aaa;font-size:12px;margin-top:25px}
-@media(max-width:400px){.container{padding:15px}.players{gap:7px}.player{padding:10px}}
+@media(max-width:420px){
+  .container{padding:15px}
+  .players{gap:7px}
+  .player{padding:10px}
+}
 </style>
 </head>
+
 <body>
-<div class="container">
+<main class="container">
+
 <h1>DHONI vs KOHLI</h1>
 <p>The Ultimate Cricket Fan Vote</p>
 
-<h3>Login / Create Account</h3>
-<input id="email" type="email" placeholder="Enter your email">
-<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+<h3>Enter your account details</h3>
 
-<button class="auth" id="signup">Sign Up</button>
-<button class="auth" id="login">Login</button>
-<button class="logout" id="logout" hidden>Logout</button>
+<input id="email" type="email" placeholder="Enter your email" autocomplete="email">
+
+<input id="password" type="password" placeholder="Enter password (minimum 6 characters)" autocomplete="current-password">
+
+<button class="auth" id="continueBtn" type="button">CONTINUE</button>
+
+<button class="logout" id="logoutBtn" type="button" hidden>LOGOUT</button>
 
 <p id="account">You are not logged in.</p>
-<p id="message">Login to cast your vote.</p>
+<p id="message">Enter your details to continue.</p>
 
-<div class="players">
+<section class="players">
+
 <div class="player">
 <h2>MS Dhoni</h2>
 <button class="dhoni" id="voteDhoni" disabled>VOTE DHONI</button>
 </div>
+
 <div class="player">
 <h2>Virat Kohli</h2>
 <button class="kohli" id="voteKohli" disabled>VOTE KOHLI</button>
 </div>
+
+</section>
+
+<section class="result">
+<h2>LIVE VOTING RESULTS</h2>
+
+<div class="row">
+<strong>MS Dhoni</strong>
+<span id="dhoniCount">0 votes</span>
+</div>
+<div class="bar">
+<div class="fill dfill" id="dhoniBar"></div>
 </div>
 
-<div class="result">
-<h2>LIVE RESULTS</h2>
-<div class="row"><b>MS Dhoni</b><span id="dhoniCount">0 votes</span></div>
-<div class="bar"><div class="fill dfill" id="dhoniBar"></div></div>
-<div class="row"><b>Virat Kohli</b><span id="kohliCount">0 votes</span></div>
-<div class="bar"><div class="fill kfill" id="kohliBar"></div></div>
-<p id="total">Total votes: 0</p>
+<div class="row">
+<strong>Virat Kohli</strong>
+<span id="kohliCount">0 votes</span>
 </div>
+<div class="bar">
+<div class="fill kfill" id="kohliBar"></div>
+</div>
+
+<p id="total">Total votes: 0</p>
+</section>
 
 <p class="small">One account = One vote.</p>
-</div>
+
+</main>
 
 <script>
+// SUPABASE CONNECTION
+
 const SUPABASE_URL = "https://sjvlmeawpchcunoyrabz.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_PAaoJ8BdlTljp0IlJ-V68g_3eAb1kzU";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+
+// VARIABLES
 
 const $ = id => document.getElementById(id);
+
 let currentUser = null;
 let busy = false;
 
-function msg(text){$("message").textContent=text;}
+
+// MESSAGE
+
+function showMessage(text){
+  $("message").textContent = text;
+}
+
+
+// UPDATE WEBSITE AFTER LOGIN
 
 function updateUI(){
-  $("account").textContent=currentUser
-    ? "Logged in: "+currentUser.email
+
+  $("account").textContent = currentUser
+    ? "Logged in: " + currentUser.email
     : "You are not logged in.";
 
-  $("email").hidden=!!currentUser;
-  $("password").hidden=!!currentUser;
-  $("signup").hidden=!!currentUser;
-  $("login").hidden=!!currentUser;
-  $("logout").hidden=!currentUser;
+  $("email").hidden = !!currentUser;
+  $("password").hidden = !!currentUser;
 
-  $("voteDhoni").disabled=!currentUser || busy;
-  $("voteKohli").disabled=!currentUser || busy;
+  $("continueBtn").hidden = !!currentUser;
+  $("logoutBtn").hidden = !currentUser;
+
+  $("voteDhoni").disabled = !currentUser || busy;
+  $("voteKohli").disabled = !currentUser || busy;
 }
 
-async function signUp(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
 
-  if(!email || !password){msg("Enter your email and password.");return;}
-  if(password.length<6){msg("Password must have at least 6 characters.");return;}
+// CONTINUE: LOGIN OR CREATE ACCOUNT
 
-  $("signup").disabled=true;
-  msg("Creating account...");
+async function continueAccount(){
 
-  try{
-    const {data,error}=await db.auth.signUp({email,password});
-    if(error) throw error;
-
-    if(data.session){
-      currentUser=data.user;
-      updateUI();
-      msg("Account created successfully!");
-    }else{
-      msg("Account created. Check your email for confirmation, then log in.");
-    }
-  }catch(e){msg("Sign-up error: "+e.message);}
-  finally{$("signup").disabled=false;}
-}
-
-async function login(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
-
-  if(!email || !password){msg("Enter your email and password.");return;}
-
-  $("login").disabled=true;
-  msg("Logging in...");
-
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error) throw error;
-    currentUser=data.user;
-    updateUI();
-    msg("Login successful! You can vote.");
-  }catch(e){msg("Login error: "+e.message);}
-  finally{$("login").disabled=false;}
-}
-
-async function logout(){
-  const {error}=await db.auth.signOut();
-  if(error){msg("Logout error: "+error.message);return;}
-  currentUser=null;
-  updateUI();
-  msg("Logged out successfully.");
-}
-
-async function vote(candidate){
-  if(!currentUser){msg("Please log in first.");return;}
-  if(busy)return;
-
-  busy=true;
-  updateUI();
-  msg("Submitting vote...");
-
-  try{
-    const {error}=await db.from("votes").insert({
-      user_id:currentUser.id,
-      candidate:candidate
-    });
-
-    if(error){
-      if(error.code==="23505"){
-        msg("You have already voted. Only one vote per account is allowed.");
-      }else{
-        throw error;
-      }
-    }else{
-      msg("Your vote for "+candidate+" was recorded!");
-    }
-
-    await refreshResults();
-  }catch(e){msg("Voting error: "+e.message);}
-  finally{busy=false;updateUI();}
-}
-
-async function refreshResults(){
-  try{
-    const {data,error}=await db.rpc("get_vote_totals");
-    if(error)throw error;
-
-    let dhoni=0,kohli=0;
-    (data||[]).forEach(row=>{
-      if(row.candidate==="Dhoni")dhoni=Number(row.vote_count);
-      if(row.candidate==="Kohli")kohli=Number(row.vote_count);
-    });
-
-    const total=dhoni+kohli;
-    $("dhoniCount").textContent=dhoni+" votes";
-    $("kohliCount").textContent=kohli+" votes";
-    $("total").textContent="Total votes: "+total;
-    $("dhoniBar").style.width=(total?dhoni/total*100:0)+"%";
-    $("kohliBar").style.width=(total?kohli/total*100:0)+"%";
-  }catch(e){msg("Results error: "+e.message);}
-}
-
-$("continueBtn").addEventListener("click", async function () {
   const email = $("email").value.trim();
   const password = $("password").value;
 
-  if (!email || !password) {
-    msg("Enter your email and password.");
+  if(!email || !password){
+    showMessage("Please enter your email and password.");
     return;
   }
 
-  if (password.length < 6) {
-    msg("Password must be at least 6 characters.");
+  if(password.length < 6){
+    showMessage("Password must have at least 6 characters.");
     return;
   }
 
   $("continueBtn").disabled = true;
-  msg("Please wait...");
+  showMessage("Please wait...");
 
-  try {
-    const result = await db.auth.signInWithPassword({
-      email,
-      password
+  try{
+
+    // First try logging in an existing user.
+
+    const loginResult = await db.auth.signInWithPassword({
+      email: email,
+      password: password
     });
 
-    if (!result.error) {
-      currentUser = result.data.user;
+    if(!loginResult.error){
+
+      currentUser = loginResult.data.user;
       updateUI();
-      msg("Welcome back! You can vote.");
-    } else if (result.error.message.toLowerCase().includes("invalid login credentials")) {
-      const signup = await db.auth.signUp({ email, password });
-
-      if (signup.error) throw signup.error;
-
-      if (signup.data.session) {
-        currentUser = signup.data.user;
-        updateUI();
-        msg("Account created successfully! You can vote.");
-      } else {
-        msg("Account created! Check your email to confirm before logging in.");
-      }
-    } else {
-      throw result.error;
+      showMessage("Welcome back! You can now vote.");
+      return;
     }
 
-  } catch (error) {
-    msg("Error: " + error.message);
-  } finally {
-    $("continueBtn").disabled = false;
-  }
-});
-$("logout").addEventListener("click",logout);
-$("voteDhoni").addEventListener("click",()=>vote("Dhoni"));
-$("voteKohli").addEventListener("click",()=>vote("Kohli"));
+    // If login fails, try creating a new account.
 
-async function start(){
-  try{
-    const {data,error}=await db.auth.getSession();
-    if(error)throw error;
-    currentUser=data.session?data.session.user:null;
-    updateUI();
-    await refreshResults();
-  }catch(e){msg("Connection error: "+e.message);}
+    if(
+      !loginResult.error.message
+        .toLowerCase()
+        .includes("invalid login credentials")
+    ){
+      throw loginResult.error;
+    }
+
+    const signupResult = await db.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if(signupResult.error){
+      throw signupResult.error;
+    }
+
+    // Detect an existing account with an incorrect password.
+
+    if(
+      signupResult.data.user &&
+      signupResult.data.user.identities &&
+      signupResult.data.user.identities.length === 0
+    ){
+      showMessage("This email already has an account. Please enter the correct password.");
+      return;
+    }
+
+    if(signupResult.data.session){
+
+      currentUser = signupResult.data.user;
+      updateUI();
+      showMessage("Account created! You can now vote.");
+
+    }else{
+
+      showMessage(
+        "Account created, but no login session was returned. Check Supabase email confirmation settings."
+      );
+
+    }
+
+  }catch(error){
+
+    showMessage("Account error: " + error.message);
+
+  }finally{
+
+    $("continueBtn").disabled = false;
+
+  }
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-  currentUser=session?session.user:null;
+
+// LOGOUT
+
+async function logout(){
+
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    showMessage("Logout error: " + error.message);
+    return;
+  }
+
+  currentUser = null;
   updateUI();
+  showMessage("You have logged out.");
+
+}
+
+
+// VOTING
+
+async function castVote(candidate){
+
+  if(!currentUser){
+    showMessage("Please log in first.");
+    return;
+  }
+
+  if(busy)return;
+
+  busy = true;
+  updateUI();
+
+  showMessage("Submitting your vote...");
+
+  try{
+
+    const {error} = await db
+      .from("votes")
+      .insert({
+        user_id: currentUser.id,
+        candidate: candidate
+      });
+
+    if(error){
+
+      if(error.code === "23505"){
+
+        showMessage("You have already voted. One vote per account.");
+
+      }else{
+
+        throw error;
+
+      }
+
+    }else{
+
+      showMessage("Your vote for " + candidate + " was recorded!");
+
+    }
+
+    await refreshResults();
+
+  }catch(error){
+
+    showMessage("Voting error: " + error.message);
+
+  }finally{
+
+    busy = false;
+    updateUI();
+
+  }
+
+}
+
+
+// LIVE RESULTS
+
+async function refreshResults(){
+
+  try{
+
+    const {data,error} = await db.rpc("get_vote_totals");
+
+    if(error)throw error;
+
+    let dhoni = 0;
+    let kohli = 0;
+
+    (data || []).forEach(row => {
+
+      if(row.candidate === "Dhoni"){
+        dhoni = Number(row.vote_count);
+      }
+
+      if(row.candidate === "Kohli"){
+        kohli = Number(row.vote_count);
+      }
+
+    });
+
+    const total = dhoni + kohli;
+
+    $("dhoniCount").textContent = dhoni + " votes";
+    $("kohliCount").textContent = kohli + " votes";
+    $("total").textContent = "Total votes: " + total;
+
+    $("dhoniBar").style.width =
+      (total ? dhoni / total * 100 : 0) + "%";
+
+    $("kohliBar").style.width =
+      (total ? kohli / total * 100 : 0) + "%";
+
+  }catch(error){
+
+    showMessage("Results error: " + error.message);
+
+  }
+
+}
+
+
+// BUTTON EVENTS
+
+$("continueBtn").addEventListener("click", continueAccount);
+
+$("logoutBtn").addEventListener("click", logout);
+
+$("voteDhoni").addEventListener("click", () => {
+  castVote("Dhoni");
 });
 
+$("voteKohli").addEventListener("click", () => {
+  castVote("Kohli");
+});
+
+
+// CHECK EXISTING LOGIN
+
+async function start(){
+
+  try{
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error)throw error;
+
+    currentUser = data.session
+      ? data.session.user
+      : null;
+
+    updateUI();
+
+    await refreshResults();
+
+  }catch(error){
+
+    showMessage("Connection error: " + error.message);
+
+  }
+
+}
+
+
+// TRACK LOGIN CHANGES
+
+db.auth.onAuthStateChange((event,session) => {
+
+  currentUser = session ? session.user : null;
+  updateUI();
+
+});
+
+
+// START
+
 start();
+
 setInterval(refreshResults,10000);
+
 </script>
 </body>
 </html>
