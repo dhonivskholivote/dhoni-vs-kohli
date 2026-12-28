@@ -12,52 +12,151 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:#080b12;color:white;
-  font-family:Arial,sans-serif;text-align:center
+  margin:0;
+  background:#080b12;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
 }
+
 header{padding:35px 15px 20px}
-.tag{color:#ffd43b;font-weight:bold;letter-spacing:2px}
-h1{font-size:clamp(34px,7vw,58px);margin:15px 0}
+
+.tag{
+  color:#ffd43b;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+h1{
+  font-size:clamp(34px,7vw,58px);
+  margin:15px 0;
+}
+
 .subtitle{color:#bbc3d0}
+
 .players{
-  display:flex;flex-wrap:wrap;justify-content:center;
-  gap:22px;padding:25px 15px;max-width:950px;margin:auto
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:22px;
+  padding:25px 15px;
+  max-width:950px;
+  margin:auto;
 }
+
 .player{
-  width:100%;max-width:390px;background:#151b28;
-  border:1px solid #30394a;border-radius:18px;
-  overflow:hidden;padding-bottom:22px
+  width:100%;
+  max-width:390px;
+  background:#151b28;
+  border:1px solid #30394a;
+  border-radius:18px;
+  overflow:hidden;
+  padding-bottom:22px;
 }
+
 .player img{
-  width:100%;height:340px;object-fit:cover;
-  object-position:center 25%;display:block;background:#252c39
+  width:100%;
+  height:340px;
+  object-fit:cover;
+  object-position:center 25%;
+  display:block;
+  background:#252c39;
 }
-.player h2{font-size:29px;margin:18px 0 5px}
+
+.player h2{
+  font-size:29px;
+  margin:18px 0 5px;
+}
+
 .dhoni h2{color:#ffd43b}
 .kohli h2{color:#ff6262}
-.count{font-size:25px;font-weight:bold;margin-top:15px}
-.percentage{color:#bbc3d0;margin-top:5px}
+
+.count{
+  font-size:25px;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.percentage{
+  color:#bbc3d0;
+  margin-top:5px;
+}
+
 .vote-button{
-  border:0;border-radius:9px;padding:14px 30px;
-  margin-top:15px;font-size:17px;font-weight:bold;
-  cursor:pointer;background:#ffd43b;color:#111
+  border:0;
+  border-radius:9px;
+  padding:14px 30px;
+  margin-top:15px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#ffd43b;
+  color:#111;
 }
+
 .kohli .vote-button{background:#ff6262}
-.vote-button:disabled{opacity:.55;cursor:not-allowed}
-.results{
-  max-width:810px;margin:10px auto 35px;padding:22px;
-  background:#151b28;border:1px solid #30394a;
-  border-radius:16px
+
+.vote-button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
 }
-.bar{height:16px;display:flex;overflow:hidden;
-  border-radius:20px;background:#30394a;margin:18px 0}
+
+.results{
+  max-width:810px;
+  margin:10px auto 20px;
+  padding:22px;
+  background:#151b28;
+  border:1px solid #30394a;
+  border-radius:16px;
+}
+
+.bar{
+  height:16px;
+  display:flex;
+  overflow:hidden;
+  border-radius:20px;
+  background:#30394a;
+  margin:18px 0;
+}
+
 #dhoniBar{background:#ffd43b;width:50%}
 #kohliBar{background:#ff6262;width:50%}
-#message{min-height:25px;color:#ffd43b;padding:10px}
-.credit{color:#929bad;font-size:11px;padding:15px}
-.credit a{color:#bbc3d0}
-footer{color:#778195;padding:15px;font-size:12px}
+
+#message{
+  min-height:25px;
+  color:#ffd43b;
+  padding:10px;
+}
+
+.share-button{
+  background:#25D366;
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:16px 30px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:20px auto 35px;
+  display:block;
+}
+
+.share-button:hover{opacity:.85}
+
+.credit{
+  color:#929bad;
+  font-size:11px;
+  padding:15px;
+}
+
+footer{
+  color:#778195;
+  padding:15px;
+  font-size:12px;
+}
+
 @media(min-width:700px){
   .player{width:calc(50% - 12px)}
 }
@@ -69,10 +168,13 @@ footer{color:#778195;padding:15px;font-size:12px}
 <header>
   <div class="tag">THE BIGGEST CRICKET FANBASE DEBATE</div>
   <h1>DHONI 🆚 KOHLI</h1>
-  <p class="subtitle">Two legends. Two massive fanbases. Who gets your vote?</p>
+  <p class="subtitle">
+    Two legends. Two massive fanbases. Who gets your vote?
+  </p>
 </header>
 
 <main>
+
 <section class="players">
 
   <article class="player dhoni">
@@ -80,10 +182,14 @@ footer{color:#778195;padding:15px;font-size:12px}
       src="https://media.assettype.com/freepressjournal/2023-09/bb47bffd-d41d-49ef-9df7-6f7ed746e5ed/F57O5YwX0AAvDUq.jpg?auto=format%2Ccompress&fit=max&h=900&w=1200"
       alt="MS Dhoni with World Cup trophy"
     >
+
     <h2>MS DHONI 💛</h2>
     <div class="count" id="dhoniCount">0 votes</div>
     <div class="percentage" id="dhoniPercent">0%</div>
-    <button class="vote-button" id="voteDhoni">VOTE FOR DHONI</button>
+
+    <button class="vote-button" id="voteDhoni">
+      VOTE FOR DHONI
+    </button>
   </article>
 
   <article class="player kohli">
@@ -91,29 +197,44 @@ footer{color:#778195;padding:15px;font-size:12px}
       src="https://commons.wikimedia.org/wiki/Special:FilePath/Virat_Kohli_portrait.jpg"
       alt="Virat Kohli"
     >
+
     <h2>VIRAT KOHLI ❤️</h2>
     <div class="count" id="kohliCount">0 votes</div>
     <div class="percentage" id="kohliPercent">0%</div>
-    <button class="vote-button" id="voteKohli">VOTE FOR KOHLI</button>
+
+    <button class="vote-button" id="voteKohli">
+      VOTE FOR KOHLI
+    </button>
   </article>
 
 </section>
 
-<div id="message" role="status">Loading voting system...</div>
+<div id="message" role="status">
+  Loading voting system...
+</div>
 
 <section class="results">
   <h2>LIVE VOTING RESULTS 🏏</h2>
+
   <div class="bar">
     <div id="dhoniBar"></div>
     <div id="kohliBar"></div>
   </div>
+
   <p id="totalVotes">Total votes: 0</p>
   <p>Results update automatically.</p>
 </section>
+
+<!-- WHATSAPP SHARE BUTTON -->
+<button class="share-button" id="shareButton">
+  SHARE THIS POLL ON WHATSAPP ↗
+</button>
+
 </main>
 
 <div class="credit">
-  Dhoni image: Free Press Journal. Kohli image: Wikimedia Commons.
+  Dhoni image: Free Press Journal.
+  Kohli image: Wikimedia Commons.
   Check image usage permissions before publishing.
 </div>
 
@@ -122,6 +243,7 @@ footer{color:#778195;padding:15px;font-size:12px}
 </footer>
 
 <script>
+
 const SUPABASE_URL =
 "https://sjvlmeawpchcunoyrabz.supabase.co";
 
@@ -159,6 +281,7 @@ function showVotedState(){
 }
 
 async function refreshResults(){
+
   const {data,error} = await db.rpc("get_vote_totals");
 
   if(error){
@@ -181,6 +304,7 @@ async function refreshResults(){
 
   document.getElementById("dhoniCount").textContent =
     dhoni+" votes";
+
   document.getElementById("kohliCount").textContent =
     kohli+" votes";
 
@@ -195,6 +319,7 @@ async function refreshResults(){
 }
 
 async function castVote(candidate){
+
   if(alreadyVoted){
     message.textContent = "You have already voted on this browser.";
     return;
@@ -205,6 +330,7 @@ async function castVote(candidate){
   message.textContent = "Submitting your vote...";
 
   try{
+
     const voterId = getVoterId();
 
     const {data,error} = await db.rpc("cast_vote",{
@@ -215,41 +341,79 @@ async function castVote(candidate){
     if(error) throw error;
 
     if(data === true){
+
       localStorage.setItem("cricket_poll_voted",candidate);
       showVotedState();
-      message.textContent = "Your vote for "+candidate+" has been submitted!";
+
+      message.textContent =
+        "Your vote for "+candidate+" has been submitted!";
+
     }else{
+
       showVotedState();
+
       localStorage.setItem("cricket_poll_voted","already");
-      message.textContent = "This browser has already used its vote.";
+
+      message.textContent =
+        "This browser has already used its vote.";
     }
 
     await refreshResults();
 
   }catch(error){
+
     console.error(error);
     message.textContent = "Vote failed. Please try again.";
+
     dhoniButton.disabled = false;
     kohliButton.disabled = false;
   }
 }
 
-dhoniButton.addEventListener("click",()=>castVote("Dhoni"));
-kohliButton.addEventListener("click",()=>castVote("Kohli"));
+dhoniButton.addEventListener("click",()=>{
+  castVote("Dhoni");
+});
+
+kohliButton.addEventListener("click",()=>{
+  castVote("Kohli");
+});
+
+// WHATSAPP SHARE FUNCTION
+
+document.getElementById("shareButton").addEventListener("click",()=>{
+
+  const shareText =
+  "🚨 THE BIGGEST CRICKET FANBASE DEBATE! 🏏\n\n" +
+  "BIG MS DHONI 💛 vs BIG VIRAT KOHLI ❤️\n\n" +
+  "Who has the bigger fanbase?\n" +
+  "Cast your vote here 👇\n\n" +
+  window.location.href;
+
+  const whatsappURL =
+  "https://wa.me/?text="+encodeURIComponent(shareText);
+
+  window.open(whatsappURL,"_blank");
+
+});
 
 async function start(){
+
   if(localStorage.getItem("cricket_poll_voted")){
     showVotedState();
-    message.textContent = "You have already voted on this browser.";
+    message.textContent =
+      "You have already voted on this browser.";
   }else{
-    message.textContent = "Choose your favourite player and vote!";
+    message.textContent =
+      "Choose your favourite player and vote!";
   }
 
   await refreshResults();
+
   setInterval(refreshResults,10000);
 }
 
 start();
+
 </script>
 
 </body>
