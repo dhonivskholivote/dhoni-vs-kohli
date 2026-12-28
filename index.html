@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhoni vs Kohli - Fan Battle</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#080d19;color:white;
+font-family:Arial,sans-serif;text-align:center;
+}
+header{background:#14213b;padding:25px 10px}
+h1{font-size:30px}
+header p{color:#ccd5e5}
+.container{max-width:750px;margin:35px auto;padding:15px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.player{
+background:#17243d;padding:25px 10px;
+border-radius:18px;border:1px solid #354866;
+}
+.player h2{font-size:23px}
+button{
+background:#f0c343;color:#111;border:0;
+padding:14px 20px;border-radius:10px;
+font-size:16px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.results{
+margin-top:25px;background:#17243d;
+padding:22px;border-radius:18px;
+}
+.bar{height:14px;background:#35415a;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#f0c343;width:0%}
+#message{color:#f0c343;margin:20px}
+@media(max-width:450px){
+h1{font-size:23px}
+.player{padding:15px 5px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🏏 DHONI VS KOHLI</h1>
+<p>THE BIGGEST CRICKET FAN BATTLE</p>
+</header>
+
+<div class="container">
+<h2>WHO IS THE GREATEST?</h2>
+<p>Cast your vote for your favourite!</p>
+
+<div class="players">
+<div class="player">
+<h2>💛 MS DHONI</h2>
+<p>CAPTAIN COOL</p>
+<button onclick="vote('dhoni')">VOTE DHONI</button>
+</div>
+
+<div class="player">
+<h2>❤️ VIRAT KOHLI</h2>
+<p>THE KING</p>
+<button onclick="vote('kohli')">VOTE KOHLI</button>
+</div>
+</div>
+
+<div id="message"></div>
+
+<div class="results">
+<h2>📊 LIVE RESULTS</h2>
+<h3>DHONI: <span id="d">0</span>%</h3>
+<div class="bar"><div class="fill" id="db"></div></div>
+
+<h3>KOHLI: <span id="k">0</span>%</h3>
+<div class="bar"><div class="fill" id="kb"></div></div>
+
+<h3>TOTAL VOTES: <span id="total">0</span></h3>
+<p>Demo voting only. Results are stored in this browser.</p>
+</div>
+</div>
+
+<script>
+let dhoni=0,kohli=0;
+
+function vote(name){
+if(localStorage.getItem("myVote")){
+document.getElementById("message").innerText=
+"You have already voted!";
+return;
+}
+if(name==="dhoni") dhoni++;
+else kohli++;
+
+localStorage.setItem("myVote",name);
+document.getElementById("message").innerText=
+"Thank you for voting!";
+update();
+}
+
+function update(){
+let total=dhoni+kohli;
+let d=total?Math.round(dhoni/total*100):0;
+let k=total?100-d:0;
+document.getElementById("d").innerText=d;
+document.getElementById("k").innerText=k;
+document.getElementById("total").innerText=total;
+document.getElementById("db").style.width=d+"%";
+document.getElementById("kb").style.width=k+"%";
+}
+</script>
+</body>
+</html>
