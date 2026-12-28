@@ -199,8 +199,55 @@ async function refreshResults(){
   }catch(e){msg("Results error: "+e.message);}
 }
 
-$("signup").addEventListener("click",signUp);
-$("login").addEventListener("click",login);
+$("continueBtn").addEventListener("click", async function () {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    msg("Enter your email and password.");
+    return;
+  }
+
+  if (password.length < 6) {
+    msg("Password must be at least 6 characters.");
+    return;
+  }
+
+  $("continueBtn").disabled = true;
+  msg("Please wait...");
+
+  try {
+    const result = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (!result.error) {
+      currentUser = result.data.user;
+      updateUI();
+      msg("Welcome back! You can vote.");
+    } else if (result.error.message.toLowerCase().includes("invalid login credentials")) {
+      const signup = await db.auth.signUp({ email, password });
+
+      if (signup.error) throw signup.error;
+
+      if (signup.data.session) {
+        currentUser = signup.data.user;
+        updateUI();
+        msg("Account created successfully! You can vote.");
+      } else {
+        msg("Account created! Check your email to confirm before logging in.");
+      }
+    } else {
+      throw result.error;
+    }
+
+  } catch (error) {
+    msg("Error: " + error.message);
+  } finally {
+    $("continueBtn").disabled = false;
+  }
+});
 $("logout").addEventListener("click",logout);
 $("voteDhoni").addEventListener("click",()=>vote("Dhoni"));
 $("voteKohli").addEventListener("click",()=>vote("Kohli"));
